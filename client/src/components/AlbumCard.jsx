@@ -38,6 +38,8 @@ export default function AlbumCard({ album }) {
           className={showImage ? "card-cover card-cover--image" : "card-cover"}
           style={showImage ? undefined : { background: color.bg, color: color.fg }}
         >
+          {album.section === "new" && <span className="badge">NEW</span>}
+          
           {showImage ? (
             <img
               src={album.cover_url}
