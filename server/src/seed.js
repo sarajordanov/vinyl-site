@@ -22,14 +22,14 @@ const albums = [
   { artist: "Drake", title: "More Life", price: 32.79, genre: "Hip-Hop" },
 
   // Rock
-  { artist: "Pink Floyd", title: "The Dark Side of the Moon", price: 29.99, genre: "Rock" },
-  { artist: "Fleetwood Mac", title: "Rumours", price: 27.99, genre: "Rock" },
-  { artist: "Nirvana", title: "Nevermind", price: 26.99, genre: "Rock" },
+  { artist: "Pink Floyd", title: "The Dark Side of the Moon", price: 29.99, genre: "Rock", section: "bestseller" },
+  { artist: "Fleetwood Mac", title: "Rumours", price: 27.99, genre: "Rock", section: "bestseller" },
+  { artist: "Nirvana", title: "Nevermind", price: 26.99, genre: "Rock", section: "bestseller" },
   { artist: "Led Zeppelin", title: "Led Zeppelin IV", price: 28.5, genre: "Rock" },
   { artist: "The Strokes", title: "Is This It", price: 22.99, genre: "Rock" },
   { artist: "Radiohead", title: "OK Computer", price: 31.99, genre: "Rock" },
   // Pop
-  { artist: "Michael Jackson", title: "Thriller", price: 24.99, genre: "Pop" },
+    { artist: "Michael Jackson", title: "Thriller", price: 24.99, genre: "Pop", section: "bestseller" },
   { artist: "Taylor Swift", title: "1989", price: 34.99, genre: "Pop" },
   { artist: "Dua Lipa", title: "Future Nostalgia", price: 29.99, genre: "Pop" },
   { artist: "Harry Styles", title: "Fine Line", price: 27.99, genre: "Pop" },
@@ -39,7 +39,7 @@ const albums = [
   { artist: "Nas", title: "Illmatic", price: 25.99, genre: "Hip-Hop" },
   { artist: "The Notorious B.I.G.", title: "Ready to Die", price: 27.99, genre: "Hip-Hop" },
   // Soul & R&B
-  { artist: "Frank Ocean", title: "Blonde", price: 44.99, genre: "Soul & R&B" },
+  { artist: "Frank Ocean", title: "Blonde", price: 44.99, genre: "Soul & R&B", section: "bestseller" },
   { artist: "SZA", title: "SOS", price: 33.99, genre: "Soul & R&B" },
   { artist: "Marvin Gaye", title: "What's Going On", price: 23.99, genre: "Soul & R&B" },
   { artist: "Stevie Wonder", title: "Songs in the Key of Life", price: 38.99, genre: "Soul & R&B" },

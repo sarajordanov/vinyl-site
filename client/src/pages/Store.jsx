@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import AlbumCard from "../components/AlbumCard";
 import PriceSlider from "../components/PriceSlider";
-import Dropdown from "../components/Dropdown";
+import Dropdown from "../components/DropDown";
 import Pagination from "../components/Pagination";
 import "./Store.css";
 

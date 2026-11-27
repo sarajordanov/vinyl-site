@@ -479,3 +479,26 @@
 .row::-webkit-scrollbar {
   display: none;
 }
+
+
+/* "Best Sellers" heading with a Shop all link on the right */
+.products-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.products-head h2 {
+  margin-bottom: 0;
+}
+
+.products-link {
+  font-weight: 600;
+  border-bottom: 1.5px solid var(--black);
+}
+
+.products-link:hover {
+  border-bottom-color: transparent;
+}

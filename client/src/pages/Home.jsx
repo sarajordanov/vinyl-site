@@ -44,6 +44,7 @@ export default function Home() {
   const [sent, setSent] = useState(false);
   const rowRef = useRef(null);
   const { hash } = useLocation();
+    const bestSellers = albums.filter((album) => album.section === "bestseller");
 
   // Ask the server for the albums when the page opens
   useEffect(() => {
@@ -84,11 +85,14 @@ export default function Home() {
       </section>
 
       <section className="products">
-        <h2>All Products</h2>
+                <div className="products-head">
+          <h2>Best Sellers</h2>
+          <Link to="/store" className="products-link">Shop all</Link>
+        </div>
         {error && <p>Could not load the albums. Is the server running?</p>}
         <div className="row-wrap">
           <div className="row" ref={rowRef}>
-            {albums.map((album) => (
+                        {bestSellers.map((album) => (
               <AlbumCard key={album.id} album={album} />
             ))}
           </div>
