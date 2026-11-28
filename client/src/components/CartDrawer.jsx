@@ -118,9 +118,9 @@ export default function CartDrawer() {
                 <span>Subtotal</span>
                 <span>{formatPrice(subtotalCents)}</span>
               </div>
-              <button type="button" className="btn btn-lime" disabled>
-                Checkout (coming soon)
-              </button>
+                            <Link to="/checkout" className="btn btn-lime" onClick={closeCart}>
+                Checkout
+              </Link>
             </footer>
           </>
         )}

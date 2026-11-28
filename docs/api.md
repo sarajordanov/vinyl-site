@@ -30,3 +30,42 @@ Parameters can be combined. Invalid `maxPrice` returns `400`.
 ### Get one album
 
 `GET /api/albums/:slug` returns the album with its `tracks`, its `images` (`back` and `vinyl`, when available) and up to three `related` albums. Unknown slug returns `404`.
+
+## Orders
+
+### Create an order
+
+`POST /api/orders`
+
+```json
+{
+  "email": "buyer@example.com",
+  "fullName": "Sara Jordanov",
+  "addressLine": "1 Main Street",
+  "city": "Koper",
+  "postalCode": "6000",
+  "country": "Slovenia",
+  "items": [{ "albumId": 1, "quantity": 2 }]
+}
+```
+
+The server ignores any price sent by the browser. It reads prices from the database, checks the stock inside a transaction and saves the order as `pending`.
+
+- `201` returns `{ "orderId": "<uuid>", "totalCents": 7600 }`
+- `400` returns `{ "error": "...", "fields": { "email": "..." } }` for invalid details
+- `409` means an album does not have enough stock
+- `429` means too many orders from one address (10 per 15 minutes)
+
+### Get an order
+
+`GET /api/orders/:orderId` returns the status, total, items and a masked email. The order id is a random UUID, so only the buyer knows it. Unknown or malformed ids return `404`.
+
+`POST /api/orders` also starts a Stripe payment and returns `clientSecret`, which the browser gives to Stripe's Payment Element. `503` means payments are not configured, and `502` means Stripe could not be reached.
+
+### Cancel an order
+
+`POST /api/orders/:orderId/cancel` cancels a `pending` order and returns its stock. A paid or already cancelled order returns `409`.
+
+### Order status
+
+An order becomes `paid` only when Stripe confirms the payment to the server. `GET /api/orders/:orderId` checks with Stripe while the order is pending.

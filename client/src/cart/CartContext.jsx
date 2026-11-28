@@ -80,7 +80,8 @@ export function CartProvider({ children }) {
       closeCart: () => setOpen(false),
       addItem,
       setQuantity,
-      removeItem,
+            removeItem,
+            clear: () => setItems((current) => (current.length ? [] : current)),
     };
   }, [items, open]);
 

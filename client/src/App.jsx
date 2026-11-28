@@ -7,6 +7,8 @@ import ScrollToTop from "./components/ScrollToTop";
 import Home from "./pages/Home";
 import Store from "./pages/Store";
 import Album from "./pages/Album";
+import Checkout from "./pages/Checkout";
+import Order from "./pages/Order";
 
 export default function App() {
   return (
@@ -18,6 +20,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/store" element={<Store />} />
           <Route path="/albums/:slug" element={<Album />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/order/:publicId" element={<Order />} />
         </Routes>
         <Footer />
         <CartDrawer />
