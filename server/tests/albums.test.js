@@ -82,3 +82,11 @@ test("different pages contain different albums", async () => {
   assert.ok(second.body.length > 0);
   assert.ok(second.body.every((a) => !firstIds.has(a.id)));
 });
+
+test("an album includes images and related albums", async () => {
+  const res = await request(app).get("/api/albums/the-weeknd-dawn-fm");
+  assert.equal(res.status, 200);
+  assert.equal(typeof res.body.images, "object");
+  assert.ok(res.body.related.length > 0);
+  assert.ok(res.body.related.every((album) => album.id !== res.body.id));
+});

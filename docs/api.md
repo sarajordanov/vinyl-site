@@ -29,4 +29,4 @@ Parameters can be combined. Invalid `maxPrice` returns `400`.
 
 ### Get one album
 
-`GET /api/albums/:slug` returns the album and its `tracks`. Unknown slug returns `404`.
+`GET /api/albums/:slug` returns the album with its `tracks`, its `images` (`back` and `vinyl`, when available) and up to three `related` albums. Unknown slug returns `404`.

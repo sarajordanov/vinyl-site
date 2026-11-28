@@ -1,17 +1,20 @@
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import pool from "./db.js";
 
-// Read the SQL file and send it to the database
-const sql = fs.readFileSync(
-  new URL("../db/001_create_albums_and_tracks.sql", import.meta.url),
-  "utf8"
-);
+// Run every .sql file in the db folder, in name order
+const dir = fileURLToPath(new URL("../db/", import.meta.url));
+const files = fs.readdirSync(dir).filter((file) => file.endsWith(".sql")).sort();
 
 try {
-  await pool.query(sql);
+  for (const file of files) {
+    await pool.query(fs.readFileSync(path.join(dir, file), "utf8"));
+    console.log(`Applied ${file}`);
+  }
   console.log("Migration done: tables are ready.");
 } catch (error) {
   console.error("Migration failed:", error);
 } finally {
-  await pool.end(); // close the connection so the script can finish
+  await pool.end();
 }

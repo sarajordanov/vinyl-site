@@ -10,7 +10,8 @@
     "db:migrate": "node src/migrate.js",
     "db:seed": "node src/seed.js",
     "test": "node --test",
-    "db:covers": "node src/covers.js"
+    "db:covers": "node src/covers.js",
+    "db:details": "node src/details.js"
   },
   "keywords": [],
   "author": "",

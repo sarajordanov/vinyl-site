@@ -83,7 +83,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET /api/albums/some-slug -> one album, with its tracks
+// GET /api/albums/some-slug -> one album, with tracks, images and related albums
 router.get("/:slug", async (req, res) => {
   try {
     const album = await pool.query("SELECT * FROM albums WHERE slug = $1", [req.params.slug]);
@@ -92,12 +92,30 @@ router.get("/:slug", async (req, res) => {
       return res.status(404).json({ error: "Album not found" });
     }
 
-    const tracks = await pool.query(
-      "SELECT position, title FROM tracks WHERE album_id = $1 ORDER BY position",
-      [album.rows[0].id]
-    );
+    const found = album.rows[0];
 
-    res.json({ ...album.rows[0], tracks: tracks.rows });
+    const [tracks, images, related] = await Promise.all([
+      pool.query(
+        "SELECT position, title FROM tracks WHERE album_id = $1 ORDER BY position",
+        [found.id]
+      ),
+      pool.query("SELECT kind, url FROM album_images WHERE album_id = $1", [found.id]),
+      pool.query(
+        `SELECT id, slug, title, artist, genre, price_cents, stock, format, section, featured, cover_url
+         FROM albums
+         WHERE id <> $1 AND (artist = $2 OR genre = $3)
+         ORDER BY (artist = $2) DESC, id
+         LIMIT 3`,
+        [found.id, found.artist, found.genre]
+      ),
+    ]);
+
+    res.json({
+      ...found,
+      tracks: tracks.rows,
+      images: Object.fromEntries(images.rows.map((image) => [image.kind, image.url])),
+      related: related.rows,
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Could not load album" });

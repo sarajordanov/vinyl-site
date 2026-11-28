@@ -1,0 +1,226 @@
+.album-page {
+  padding: 28px 6vw 96px;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.album-message {
+  padding: 6vw;
+}
+
+.album-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.album-crumbs a:hover {
+  text-decoration: underline;
+}
+
+.album-top {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+/* ---------- Gallery, restyled for the dark page ---------- */
+.album-page .gallery-stage {
+  background: rgba(239, 231, 211, 0.08);
+}
+
+.album-page .gallery-tabs button {
+  border-color: var(--lime);
+  box-shadow: 2.5px 3px 0 var(--lime);
+}
+
+.album-page .gallery-tabs button:hover,
+.album-page .gallery-tabs button:focus-visible {
+  box-shadow: 5.5px 7px 0 var(--lime);
+}
+
+/* ---------- Info column ---------- */
+.album-info h1 {
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1;
+  color: var(--lime);
+}
+
+.album-artist {
+  margin-top: 12px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.album-price {
+  margin: 12px 0 8px;
+  font-size: 22px;
+}
+
+.album-stock {
+  margin-bottom: 28px;
+  font-size: 15px;
+}
+
+.qty-block {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  border: 1px solid var(--paper);
+}
+
+.qty button {
+  width: 42px;
+  height: 44px;
+  font-size: 22px;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.qty button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.qty button:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+
+.qty output {
+  min-width: 36px;
+  text-align: center;
+}
+
+.album-actions {
+  display: grid;
+  gap: 20px;
+  margin-bottom: 18px;
+  padding-right: 8px; /* room for the button shadow */
+}
+
+.album-actions .btn {
+  --btn-line: var(--paper);
+  width: 100%;
+  text-align: center;
+}
+
+.btn-outline {
+  color: var(--paper);
+  background: transparent;
+}
+
+.album-actions .btn:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.album-note {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.album-desc {
+  margin: 32px 0;
+  max-width: 52ch;
+}
+
+/* ---------- Collapsible rows ---------- */
+.accordion {
+  border-top: 1px solid var(--paper);
+}
+
+.accordion:last-of-type {
+  border-bottom: 1px solid var(--paper);
+}
+
+.accordion summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  font-weight: 700;
+  color: var(--lime);
+  list-style: none;
+  cursor: pointer;
+}
+
+.accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion summary::after {
+  content: "+";
+  font-size: 26px;
+  font-weight: 300;
+}
+
+.accordion[open] summary::after {
+  content: "–";
+}
+
+.accordion summary:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.album-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 24px;
+  margin: 0;
+  padding: 4px 0 24px;
+}
+
+.album-specs dt {
+  font-weight: 600;
+}
+
+.album-specs dd {
+  margin: 2px 0 0;
+}
+
+.album-tracks {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 4px 0 24px;
+  list-style: none;
+}
+
+/* ---------- Related albums ---------- */
+.album-related {
+  padding-top: 96px;
+}
+
+.album-related h2 {
+  margin-bottom: 32px;
+  font-size: clamp(32px, 4vw, 48px);
+  color: var(--lime);
+}
+
+.album-related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 48px 56px;
+  padding-top: 24px;
+}
+
+@media (max-width: 800px) {
+  .album-top {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
