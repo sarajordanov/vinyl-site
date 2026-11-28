@@ -1,6 +1,7 @@
 import { Router } from "express";
 import pool from "../db.js";
 import { cancelPayment, createPayment, getPaymentStatus, paymentsReady } from "../payments.js";
+import { optionalAuth, requireAuth } from "../auth.js";
 
 const router = Router();
 
@@ -97,7 +98,7 @@ async function cancelOrder(orderId) {
 }
 
 // POST /api/orders -> create an order and start its payment
-router.post("/", async (req, res) => {
+router.post("/", optionalAuth, async (req, res) => {
   const { errors, data } = validate(req.body);
   if (Object.keys(errors).length > 0) {
     return res.status(400).json({ error: "Please check your details", fields: errors });
@@ -135,11 +136,11 @@ router.post("/", async (req, res) => {
       total += quantity * album.price_cents;
     }
 
-    const order = await client.query(
-      `INSERT INTO orders (email, full_name, address_line, city, postal_code, country, total_cents)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+        const order = await client.query(
+      `INSERT INTO orders (user_id, email, full_name, address_line, city, postal_code, country, total_cents)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING id, public_id`,
-      [data.email, data.fullName, data.addressLine, data.city, data.postalCode, data.country, total]
+      [req.userId ?? null, data.email, data.fullName, data.addressLine, data.city, data.postalCode, data.country, total]
     );
     const { id: orderId, public_id: publicId } = order.rows[0];
 
@@ -201,6 +202,33 @@ router.post("/:publicId/cancel", async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Could not cancel the order" });
+  }
+});
+
+// GET /api/orders/mine -> the logged-in customer's orders
+router.get("/mine", requireAuth, async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT o.public_id AS id, o.status, o.total_cents, o.created_at,
+              COALESCE(
+                json_agg(
+                  json_build_object('title', a.title, 'artist', a.artist, 'slug', a.slug, 'quantity', oi.quantity)
+                  ORDER BY oi.id
+                ) FILTER (WHERE oi.id IS NOT NULL),
+                '[]'
+              ) AS items
+       FROM orders o
+       LEFT JOIN order_items oi ON oi.order_id = o.id
+       LEFT JOIN albums a ON a.id = oi.album_id
+       WHERE o.user_id = $1
+       GROUP BY o.id
+       ORDER BY o.created_at DESC`,
+      [req.userId]
+    );
+    res.json(rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not load your orders" });
   }
 });
 

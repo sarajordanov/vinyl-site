@@ -1,4 +1,5 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
 import { useCart } from "../cart/CartContext";
 import "./Header.css";
 
@@ -6,6 +7,7 @@ export default function Header() {
   // Orange on the home page, cream on every other page
   const { pathname } = useLocation();
   const { count, openCart } = useCart();
+  const { user } = useAuth();
   const tone = pathname === "/" ? "orange" : "paper";
 
   return (
@@ -19,7 +21,7 @@ export default function Header() {
       </nav>
 
       <div className="header-actions">
-        <Link to="/account">Account</Link>
+        <NavLink to="/account">{user ? user.name.split(" ")[0] : "Account"}</NavLink>
         <button
           type="button"
           className="cart-button"

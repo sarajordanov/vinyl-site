@@ -69,3 +69,18 @@ The server ignores any price sent by the browser. It reads prices from the datab
 ### Order status
 
 An order becomes `paid` only when Stripe confirms the payment to the server. `GET /api/orders/:orderId` checks with Stripe while the order is pending.
+
+
+## Accounts
+
+Sessions use a signed token in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production). Passwords are stored as bcrypt hashes.
+
+| Endpoint | Description |
+| --- | --- |
+| `POST /api/auth/register` | `{ email, name, password }`. Creates the account and logs in. `409` if the email exists. |
+| `POST /api/auth/login` | `{ email, password }`. Wrong email and wrong password return the same `401`. |
+| `POST /api/auth/logout` | Clears the cookie. |
+| `GET /api/auth/me` | Returns `{ "user": { ... } }`, or `{ "user": null }` for guests. |
+| `GET /api/orders/mine` | The logged-in customer's orders. `401` without a login. |
+
+Orders created while logged in are linked to the account. Login and register are limited to 20 attempts per 15 minutes per address.

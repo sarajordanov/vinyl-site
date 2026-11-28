@@ -1,0 +1,223 @@
+/* ---------- Log in / create account: split screen ---------- */
+.auth-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 80vh;
+  background: var(--paper);
+  color: var(--black);
+}
+
+.auth-panel {
+  display: grid;
+  place-items: center;
+  padding: 48px 6vw;
+}
+
+.auth-box {
+  display: grid;
+  gap: 16px;
+  width: min(420px, 100%);
+  padding-left: 28px;
+  border-left: 3px solid var(--orange);
+}
+
+.auth-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.auth-box h1 {
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.auth-text {
+  margin-bottom: 8px;
+}
+
+.auth-box .checkout-form {
+  gap: 18px;
+}
+
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap input {
+  width: 100%;
+  padding: 0.8rem 4.5rem 0.8rem 0.8rem;
+  font: inherit;
+  font-size: 16px;
+  color: var(--black);
+  background: #fff;
+  border: 1.5px solid var(--black);
+  border-radius: 0.5rem;
+  box-shadow: 2.5px 3px 0 var(--black);
+  outline: none;
+  transition: ease 0.25s;
+}
+
+.password-wrap input:focus {
+  box-shadow: 5.5px 7px 0 var(--black);
+}
+
+.password-wrap input[aria-invalid="true"] {
+  border-color: #c2260c;
+  box-shadow: 2.5px 3px 0 #c2260c;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.auth-switch {
+  justify-self: start;
+  text-align: left;
+}
+
+.auth-demo {
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* The big orange side */
+.auth-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 40px 5vw;
+  overflow: hidden;
+  background: var(--orange);
+}
+
+.auth-side-eyebrow {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--black);
+}
+
+.auth-side-title {
+  position: relative;
+  z-index: 1;
+  max-width: 9ch;
+  font-family: var(--font-heading);
+  font-size: clamp(44px, 7vw, 100px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.auth-side-caption {
+  position: relative;
+  z-index: 1;
+  font-size: 14px;
+  color: var(--black);
+}
+
+/* A record, drawn with gradients, turning slowly */
+.auth-record {
+  position: absolute;
+  right: -14%;
+  bottom: -16%;
+  width: min(70%, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      transparent 0 20%,
+      rgba(255, 255, 255, 0.2) 25%,
+      transparent 30% 70%,
+      rgba(255, 255, 255, 0.2) 75%,
+      transparent 80%
+    ),
+    radial-gradient(circle, var(--paper) 0 2.5%, var(--lime) 2.5% 18%, transparent 18%),
+    repeating-radial-gradient(circle, #0d0624 0 6px, #2b2158 6px 7px);
+  animation: auth-spin 24s linear infinite;
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-record {
+    animation: none;
+  }
+  .password-wrap input {
+    transition: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+  .auth-side {
+    display: none;
+  }
+}
+
+/* ---------- The logged-in page ---------- */
+.account-email {
+  margin-bottom: 20px;
+}
+
+.account-heading {
+  margin: 48px 0 20px;
+  font-size: 28px;
+  color: var(--ink);
+}
+
+.orders {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orders li {
+  display: grid;
+  gap: 6px;
+  padding: 20px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(13, 6, 36, 0.12);
+}
+
+.orders-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  font-weight: 600;
+}
