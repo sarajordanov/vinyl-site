@@ -4,20 +4,21 @@ import AlbumCard from "../components/AlbumCard";
 import AlbumGallery from "../components/AlbumGallery";
 import { formatPrice } from "../utils";
 import "./Album.css";
+import { useCart } from "../cart/CartContext";
 
 export default function Album() {
   const { slug } = useParams();
   const [album, setAlbum] = useState(null);
   const [status, setStatus] = useState("loading"); // loading, ready, missing or error
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
+    const { addItem } = useCart();
 
   // Load the album whenever the address changes
   useEffect(() => {
     let ignore = false; // protects us if an older answer arrives late
     setStatus("loading");
     setQuantity(1);
-    setAdded(false);
+    
 
     fetch(`/api/albums/${slug}`)
       .then((res) => {
@@ -125,7 +126,7 @@ export default function Album() {
               type="button"
               className="btn btn-outline"
               disabled={soldOut}
-              onClick={() => setAdded(true)}
+              onClick={() => addItem(album, quantity)}
             >
               Add to Cart
             </button>
@@ -133,16 +134,12 @@ export default function Album() {
               type="button"
               className="btn btn-lime"
               disabled={soldOut}
-              onClick={() => setAdded(true)}
+              onClick={() => addItem(album, quantity)}
             >
               Buy Now
             </button>
           </div>
-          {added && (
-            <p role="status" className="album-note">
-              The cart arrives in a later stage, so nothing was added yet.
-            </p>
-          )}
+          
 
           {album.description && <p className="album-desc">{album.description}</p>}
 
