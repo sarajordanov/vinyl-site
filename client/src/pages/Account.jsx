@@ -5,6 +5,7 @@ import Field from "../components/Field";
 import { formatPrice } from "../utils";
 import "./Checkout.css";
 import "./Account.css";
+import { passwordRules } from "../passwordRules";
 
 const statusLabel = {
   pending: "Waiting for payment",
@@ -36,6 +37,7 @@ function AuthScreen() {
   const { login, register } = useAuth();
   const [mode, setMode] = useState("login");
   const [showPassword, setShowPassword] = useState(false);
+    const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -46,6 +48,7 @@ function AuthScreen() {
   function switchMode() {
     setMode(creating ? "login" : "register");
     setShowPassword(false);
+        setPassword("");
     setMessage("");
     setFieldErrors({});
   }
@@ -84,16 +87,21 @@ function AuthScreen() {
             <div className="field">
               <label htmlFor="password">Password</label>
               <div className="password-wrap">
-                <input
+                                <input
                   id="password"
                   name="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete={creating ? "new-password" : "current-password"}
                   required
-                  minLength={creating ? 8 : undefined}
                   maxLength={72}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
                   aria-invalid={fieldErrors.password ? "true" : undefined}
-                  aria-describedby={fieldErrors.password ? "password-error" : undefined}
+                  aria-describedby={
+                    [creating && "password-rules", fieldErrors.password && "password-error"]
+                      .filter(Boolean)
+                      .join(" ") || undefined
+                  }
                 />
                 <button
                   type="button"
@@ -110,7 +118,20 @@ function AuthScreen() {
                 </span>
               )}
             </div>
-            {creating && <p className="checkout-note">Use at least 8 characters.</p>}
+                        {creating && (
+              <ul id="password-rules" className="rules">
+                {passwordRules.map((rule) => {
+                  const ok = rule.test(password);
+                  return (
+                    <li key={rule.label} className={ok ? "ok" : undefined}>
+                      <span aria-hidden="true">{ok ? "✓" : "✗"}</span>
+                      <span className="sr-only">{ok ? "Done: " : "Missing: "}</span>
+                      {rule.label}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
 
             {message && (
               <p role="alert" className="checkout-message">

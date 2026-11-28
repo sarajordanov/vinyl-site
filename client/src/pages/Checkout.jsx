@@ -5,6 +5,9 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 import { useCart } from "../cart/CartContext";
 import { formatPrice } from "../utils";
 import "./Checkout.css";
+import { useAuth } from "../auth/AuthContext";
+
+
 
 // Stripe loads once, with the publishable key (it can only start payments, so it is safe here)
 const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
@@ -131,6 +134,7 @@ function PayForm({ orderId, totalCents, onEdit }) {
 
 export default function Checkout() {
   const { items, subtotalCents } = useCart();
+  const { user } = useAuth();
   const [payment, setPayment] = useState(null); // { orderId, clientSecret, totalCents }
   const [details, setDetails] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -234,11 +238,11 @@ export default function Checkout() {
       <Steps current={0} />
 
       <div className="checkout-layout">
-        <form className="checkout-form" onSubmit={handleSubmit}>
+        <form className="checkout-form" onSubmit={handleSubmit} key={user?.id ?? "guest"}>
           <h2>Customer information</h2>
 
-          <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={details.email ?? ""} error={fieldErrors.email} />
-          <Field label="Full name" name="fullName" autoComplete="name" required maxLength={100} defaultValue={details.fullName ?? ""} error={fieldErrors.fullName} />
+          <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={details.email ?? user?.email ?? ""} error={fieldErrors.email} />
+          <Field label="Full name" name="fullName" autoComplete="name" required maxLength={100} defaultValue={details.fullName ?? user?.name ?? ""} error={fieldErrors.fullName} />
           <Field label="Street address" name="addressLine" autoComplete="street-address" required maxLength={200} defaultValue={details.addressLine ?? ""} error={fieldErrors.addressLine} />
 
           <div className="field-row">

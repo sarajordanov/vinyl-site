@@ -7,7 +7,7 @@ const { default: app } = await import("../src/app.js");
 const { default: pool } = await import("../src/db.js");
 
 const email = `test-${Date.now()}@example.com`;
-const password = "correct horse battery";
+const password = "Correct-Horse-9";
 
 after(async () => {
   await pool.query("DELETE FROM users WHERE email = $1", [email]);
@@ -99,4 +99,14 @@ test("orders placed while logged in show up in My orders", async () => {
     if (orderId) await pool.query("DELETE FROM orders WHERE public_id = $1", [orderId]);
     await pool.query("UPDATE albums SET stock = $2 WHERE id = $1", [album.id, album.stock]);
   }
+});
+
+test("a password must have every kind of character, and the message says what is missing", async () => {
+  const res = await request(app)
+    .post("/api/auth/register")
+    .send({ email: `weak-${Date.now()}@example.com`, name: "Weak", password: "alllowercase" });
+  assert.equal(res.status, 400);
+  assert.ok(res.body.fields.password.includes("an uppercase letter"));
+  assert.ok(res.body.fields.password.includes("a number"));
+  assert.ok(res.body.fields.password.includes("a special character"));
 });

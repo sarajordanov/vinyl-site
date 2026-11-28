@@ -221,3 +221,32 @@
   gap: 16px;
   font-weight: 600;
 }
+
+/* The password checklist: red while missing, green when done */
+.rules {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.rules li {
+  display: flex;
+  gap: 8px;
+  color: #c2260c;
+}
+
+.rules li.ok {
+  color: #2a6b1f;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

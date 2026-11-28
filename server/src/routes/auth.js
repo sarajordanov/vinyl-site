@@ -13,6 +13,17 @@ function cleanEmail(value) {
   return email.length <= 254 && emailPattern.test(email) ? email : null;
 }
 
+// What a password is missing, as short phrases
+function passwordProblems(password) {
+  const problems = [];
+  if (password.length < 8) problems.push("8 or more characters");
+  if (!/\p{Ll}/u.test(password)) problems.push("a lowercase letter");
+  if (!/\p{Lu}/u.test(password)) problems.push("an uppercase letter");
+  if (!/\p{Nd}/u.test(password)) problems.push("a number");
+  if (!/[^\p{L}\p{N}]/u.test(password)) problems.push("a special character");
+  return problems;
+}
+
 // POST /api/auth/register -> create an account and log in
 router.post("/register", async (req, res) => {
   if (!authReady) {
@@ -26,9 +37,12 @@ router.post("/register", async (req, res) => {
   const fields = {};
   if (!email) fields.email = "Enter a valid email address";
   if (!name || name.length > 100) fields.name = "Enter your name";
-  if (typeof password !== "string" || password.length < 8) fields.password = "Use at least 8 characters";
+    if (typeof password !== "string") fields.password = "Enter a password";
   else if (Buffer.byteLength(password) > 72) fields.password = "That password is too long (72 bytes at most)";
-
+  else {
+    const problems = passwordProblems(password);
+    if (problems.length > 0) fields.password = `Add ${problems.join(", ")}`;
+  }
   if (Object.keys(fields).length > 0) {
     return res.status(400).json({ error: "Please check your details", fields });
   }

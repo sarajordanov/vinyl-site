@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { useCart } from "../cart/CartContext";
 import { formatPrice } from "../utils";
 import "./Checkout.css";
+import { useAuth } from "../auth/AuthContext";
 
 const statusText = {
   pending: "We are waiting for your payment to be confirmed. This usually takes a few seconds.",
@@ -16,6 +17,7 @@ export default function Order() {
   const [searchParams] = useSearchParams();
   const redirectStatus = searchParams.get("redirect_status"); // succeeded, processing or failed (from Stripe)
   const { clear } = useCart();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [order, setOrder] = useState(null);
   const [status, setStatus] = useState("loading"); // loading, ready, missing or error
@@ -119,7 +121,11 @@ export default function Order() {
           <span>{formatPrice(order.total_cents)}</span>
         </div>
 
-        <p className="checkout-note">Keep this page's address: it is the link to your order.</p>
+                <p className="checkout-note">
+          {user
+            ? "You can find this order any time under My orders in your account."
+            : "Keep this page's address: it is the link to your order."}
+        </p>
         <Link to="/store" className="btn btn-lime">Keep shopping</Link>
       </div>
     </main>
