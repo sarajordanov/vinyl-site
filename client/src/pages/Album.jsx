@@ -5,6 +5,7 @@ import AlbumGallery from "../components/AlbumGallery";
 import { formatPrice } from "../utils";
 import "./Album.css";
 import { useCart } from "../cart/CartContext";
+import FavoriteButton from "../components/FavoriteButton";
 
 export default function Album() {
   const { slug } = useParams();
@@ -138,6 +139,7 @@ export default function Album() {
             >
               Buy Now
             </button>
+                        <FavoriteButton album={album} labelled />
           </div>
           
 

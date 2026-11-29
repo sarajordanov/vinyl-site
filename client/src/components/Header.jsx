@@ -1,6 +1,9 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { useCart } from "../cart/CartContext";
+import { useFavorites } from "../favorites/FavoritesContext";
+import AccountMenu from "./AccountMenu";
+import HeartIcon from "./HeartIcon";
 import "./Header.css";
 
 export default function Header() {
@@ -8,6 +11,7 @@ export default function Header() {
   const { pathname } = useLocation();
   const { count, openCart } = useCart();
   const { user } = useAuth();
+  const { ids } = useFavorites();
   const tone = pathname === "/" ? "orange" : "paper";
 
   return (
@@ -21,7 +25,17 @@ export default function Header() {
       </nav>
 
       <div className="header-actions">
-        <NavLink to="/account">{user ? user.name.split(" ")[0] : "Account"}</NavLink>
+        {user ? <AccountMenu user={user} /> : <NavLink to="/account">Account</NavLink>}
+
+        <Link
+          to="/favorites"
+          className="cart-button"
+          aria-label={`Favorites, ${ids.length} saved`}
+        >
+          <HeartIcon size={24} />
+          {ids.length > 0 && <span className="cart-count" aria-hidden="true">{ids.length}</span>}
+        </Link>
+
         <button
           type="button"
           className="cart-button"

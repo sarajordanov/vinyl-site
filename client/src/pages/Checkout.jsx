@@ -111,7 +111,7 @@ function PayForm({ orderId, totalCents, onEdit }) {
   }
 
   return (
-    <form className="pay-form" onSubmit={handlePay}>
+    <form className="pay-form" onSubmit={handlePay} >
       <h2>Payment information</h2>
       <PaymentElement />
 
@@ -243,14 +243,14 @@ export default function Checkout() {
 
           <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={details.email ?? user?.email ?? ""} error={fieldErrors.email} />
           <Field label="Full name" name="fullName" autoComplete="name" required maxLength={100} defaultValue={details.fullName ?? user?.name ?? ""} error={fieldErrors.fullName} />
-          <Field label="Street address" name="addressLine" autoComplete="street-address" required maxLength={200} defaultValue={details.addressLine ?? ""} error={fieldErrors.addressLine} />
+          <Field label="Street address" name="addressLine" autoComplete="street-address" required maxLength={200} defaultValue={details.addressLine ?? user?.address_line ?? ""} error={fieldErrors.addressLine} />
 
           <div className="field-row">
-            <Field label="Postal code" name="postalCode" autoComplete="postal-code" required maxLength={20} defaultValue={details.postalCode ?? ""} error={fieldErrors.postalCode} />
-            <Field label="City" name="city" autoComplete="address-level2" required maxLength={100} defaultValue={details.city ?? ""} error={fieldErrors.city} />
+            <Field label="Postal code" name="postalCode" autoComplete="postal-code" required maxLength={20} defaultValue={details.postalCode ?? user?.postal_code ?? ""} error={fieldErrors.postalCode} />
+            <Field label="City" name="city" autoComplete="address-level2" required maxLength={100} defaultValue={details.city ?? user?.city ?? ""} error={fieldErrors.city} />
           </div>
 
-          <Field label="Country" name="country" autoComplete="country-name" required maxLength={100} defaultValue={details.country ?? ""} error={fieldErrors.country} />
+          <Field label="Country" name="country" autoComplete="country-name" required maxLength={100} defaultValue={details.country ?? user?.country ?? ""} error={fieldErrors.country} />
 
           {message && (
             <p role="alert" className="checkout-message">

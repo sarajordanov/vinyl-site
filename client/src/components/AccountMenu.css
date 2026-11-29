@@ -1,0 +1,80 @@
+.menu-wrap {
+  position: relative;
+}
+
+.menu-arrow {
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.cart-button[aria-expanded="true"] {
+  color: var(--black);
+  border-color: var(--black);
+  box-shadow: 2.5px 3px 0 var(--black);
+}
+
+.header--orange .cart-button[aria-expanded="true"] {
+  background: var(--paper);
+}
+
+.cart-button[aria-expanded="true"] .menu-arrow {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 40;
+  display: grid;
+  min-width: 230px;
+  padding: 8px;
+  color: var(--black);
+  background: #fff;
+  border: 1.5px solid var(--black);
+  border-radius: 0.75rem;
+  box-shadow: 4px 5px 0 var(--black);
+}
+
+.menu-email {
+  margin-bottom: 4px;
+  padding: 8px 12px 12px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid rgba(13, 6, 36, 0.2);
+  opacity: 0.75;
+}
+
+/* Reset the look the header gives to its links, so the menu has its own */
+.header .header-actions .menu-panel a,
+.menu-panel button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  color: var(--black);
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: none;
+  cursor: pointer;
+  transition: none;
+}
+
+.header .header-actions .menu-panel a:hover,
+.header .header-actions .menu-panel a:focus-visible,
+.menu-panel button:hover,
+.menu-panel button:focus-visible {
+  color: var(--black);
+  background: var(--paper);
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}

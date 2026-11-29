@@ -3,6 +3,7 @@ import pool from "../db.js";
 import {
   authReady, checkPassword, clearSession, dummyHash, hashPassword, optionalAuth, setSession,
 } from "../auth.js";
+import { USER_FIELDS, passwordProblems } from "../users.js";
 
 const router = Router();
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -11,17 +12,6 @@ function cleanEmail(value) {
   if (typeof value !== "string") return null;
   const email = value.trim().toLowerCase();
   return email.length <= 254 && emailPattern.test(email) ? email : null;
-}
-
-// What a password is missing, as short phrases
-function passwordProblems(password) {
-  const problems = [];
-  if (password.length < 8) problems.push("8 or more characters");
-  if (!/\p{Ll}/u.test(password)) problems.push("a lowercase letter");
-  if (!/\p{Lu}/u.test(password)) problems.push("an uppercase letter");
-  if (!/\p{Nd}/u.test(password)) problems.push("a number");
-  if (!/[^\p{L}\p{N}]/u.test(password)) problems.push("a special character");
-  return problems;
 }
 
 // POST /api/auth/register -> create an account and log in
@@ -37,12 +27,13 @@ router.post("/register", async (req, res) => {
   const fields = {};
   if (!email) fields.email = "Enter a valid email address";
   if (!name || name.length > 100) fields.name = "Enter your name";
-    if (typeof password !== "string") fields.password = "Enter a password";
+  if (typeof password !== "string") fields.password = "Enter a password";
   else if (Buffer.byteLength(password) > 72) fields.password = "That password is too long (72 bytes at most)";
   else {
     const problems = passwordProblems(password);
     if (problems.length > 0) fields.password = `Add ${problems.join(", ")}`;
   }
+
   if (Object.keys(fields).length > 0) {
     return res.status(400).json({ error: "Please check your details", fields });
   }
@@ -53,7 +44,7 @@ router.post("/register", async (req, res) => {
       `INSERT INTO users (email, name, password_hash)
        VALUES ($1, $2, $3)
        ON CONFLICT (email) DO NOTHING
-       RETURNING id, email, name, role`,
+       RETURNING ${USER_FIELDS}`,
       [email, name, hash]
     );
 
@@ -88,7 +79,7 @@ router.post("/login", async (req, res) => {
 
   try {
     const { rows } = await pool.query(
-      "SELECT id, email, name, role, password_hash FROM users WHERE email = $1",
+      `SELECT ${USER_FIELDS}, password_hash FROM users WHERE email = $1`,
       [email]
     );
     const user = rows[0];
@@ -97,8 +88,9 @@ router.post("/login", async (req, res) => {
     const matches = await checkPassword(password, user?.password_hash ?? dummyHash);
     if (!user || !matches) return res.status(401).json(wrong);
 
+    const { password_hash, ...safe } = user; // the hash never leaves the server
     setSession(res, user.id);
-    res.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role } });
+    res.json({ user: safe });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Could not log in" });
@@ -116,10 +108,7 @@ router.get("/me", optionalAuth, async (req, res) => {
   if (!req.userId) return res.json({ user: null });
 
   try {
-    const { rows } = await pool.query(
-      "SELECT id, email, name, role FROM users WHERE id = $1",
-      [req.userId]
-    );
+    const { rows } = await pool.query(`SELECT ${USER_FIELDS} FROM users WHERE id = $1`, [req.userId]);
     if (rows.length === 0) {
       clearSession(res); // the account no longer exists
       return res.json({ user: null });

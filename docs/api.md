@@ -84,3 +84,24 @@ Sessions use a signed token in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in
 | `GET /api/orders/mine` | The logged-in customer's orders. `401` without a login. |
 
 Orders created while logged in are linked to the account. Login and register are limited to 20 attempts per 15 minutes per address.
+
+## Account settings
+
+| Endpoint | Description |
+| --- | --- |
+| `PATCH /api/account` | Save `name`, `phone`, `addressLine`, `city`, `postalCode`, `country`. Login required. |
+| `PUT /api/account/password` | `{ currentPassword, newPassword }`. The new password must pass the strength rules. |
+
+`/api/auth/*` answers now include the profile fields (`phone`, `address_line`, `city`, `postal_code`, `country`).
+
+## Favorites
+
+Guests keep favorites in the browser (session storage). Logged-in customers keep them in the database.
+
+| Endpoint | Description |
+| --- | --- |
+| `GET /api/favorites` | Saved album ids, newest first. Login required. |
+| `PUT /api/favorites/:albumId` | Save one album. |
+| `DELETE /api/favorites/:albumId` | Remove one album. |
+| `POST /api/favorites/merge` | `{ albumIds: [...] }`. Adds a guest's list to the account. |
+| `GET /api/favorites/albums?ids=1,2,3` | Public. Album details for a list of ids. |

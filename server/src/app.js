@@ -7,6 +7,8 @@ import pool from "./db.js";
 import albumsRouter from "./routes/albums.js";
 import ordersRouter from "./routes/orders.js";
 import authRouter from "./routes/auth.js";
+import accountRouter from "./routes/account.js";
+import favoritesRouter from "./routes/favorites.js";
 
 const app = express();
 
@@ -27,7 +29,7 @@ const orderLimiter = rateLimit({
   message: { error: "Too many orders from this address. Please try again later." },
 });
 
-// At most 20 login or register attempts per address every 15 minutes
+// At most 20 login, register or password attempts per address every 15 minutes
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
@@ -41,10 +43,13 @@ const authLimiter = rateLimit({
 app.post("/api/orders", orderLimiter);
 app.post("/api/auth/login", authLimiter);
 app.post("/api/auth/register", authLimiter);
+app.put("/api/account/password", authLimiter);
 
 app.use("/api/albums", albumsRouter);
 app.use("/api/orders", ordersRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/account", accountRouter);
+app.use("/api/favorites", favoritesRouter);
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", time: new Date().toISOString() });

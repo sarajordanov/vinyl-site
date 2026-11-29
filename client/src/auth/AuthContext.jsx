@@ -51,8 +51,8 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
+    const value = useMemo(
+    () => ({ user, loading, login, register, logout, updateUser: setUser }),
     [user, loading, login, register, logout]
   );
 

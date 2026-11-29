@@ -1,18 +1,10 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import Field from "../components/Field";
-import { formatPrice } from "../utils";
+import { passwordRules } from "../passwordRules";
 import "./Checkout.css";
 import "./Account.css";
-import { passwordRules } from "../passwordRules";
-
-const statusLabel = {
-  pending: "Waiting for payment",
-  paid: "Paid",
-  shipped: "Shipped",
-  cancelled: "Cancelled",
-};
 
 // The words for each version of the form
 const copy = {
@@ -26,18 +18,19 @@ const copy = {
   register: {
     eyebrow: "Join the club",
     title: "Make some room on your shelf.",
-    text: "Create an account to follow your orders.",
+    text: "Create an account to follow your orders and save your favorites.",
     button: "Create account",
     switchText: "I already have an account",
   },
 };
 
-// Log in / create account, in a split-screen layout
-function AuthScreen() {
+export default function AuthScreen() {
   const { login, register } = useAuth();
-  const [mode, setMode] = useState("login");
+  const location = useLocation();
+  // The Sign up button on the Favorites page opens this screen in "register" mode
+  const [mode, setMode] = useState(location.state?.mode === "register" ? "register" : "login");
   const [showPassword, setShowPassword] = useState(false);
-    const [password, setPassword] = useState("");
+  const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -48,7 +41,7 @@ function AuthScreen() {
   function switchMode() {
     setMode(creating ? "login" : "register");
     setShowPassword(false);
-        setPassword("");
+    setPassword("");
     setMessage("");
     setFieldErrors({});
   }
@@ -87,7 +80,7 @@ function AuthScreen() {
             <div className="field">
               <label htmlFor="password">Password</label>
               <div className="password-wrap">
-                                <input
+                <input
                   id="password"
                   name="password"
                   type={showPassword ? "text" : "password"}
@@ -118,7 +111,8 @@ function AuthScreen() {
                 </span>
               )}
             </div>
-                        {creating && (
+
+            {creating && (
               <ul id="password-rules" className="rules">
                 {passwordRules.map((rule) => {
                   const ok = rule.test(password);
@@ -158,84 +152,6 @@ function AuthScreen() {
         <div className="auth-record" />
         <p className="auth-side-caption">For people who still flip the record.</p>
       </aside>
-    </main>
-  );
-}
-
-// The logged-in customer's orders
-function MyOrders() {
-  const [orders, setOrders] = useState(null);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    let ignore = false;
-    fetch("/api/orders/mine")
-      .then((res) => {
-        if (!res.ok) throw new Error("Request failed");
-        return res.json();
-      })
-      .then((data) => {
-        if (!ignore) setOrders(data);
-      })
-      .catch(() => {
-        if (!ignore) setError(true);
-      });
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  if (error) return <p>Could not load your orders. Is the server running?</p>;
-  if (orders === null) return <p>Loading your orders...</p>;
-  if (orders.length === 0) {
-    return (
-      <p>
-        No orders yet. <Link to="/store">Browse the store</Link>
-      </p>
-    );
-  }
-
-  return (
-    <ul className="orders">
-      {orders.map((order) => (
-        <li key={order.id}>
-          <div className="orders-top">
-            <Link to={`/order/${order.id}`}>Order {order.id.slice(0, 8).toUpperCase()}</Link>
-            <span>{formatPrice(order.total_cents)}</span>
-          </div>
-          <span>
-            {new Date(order.created_at).toLocaleDateString()} · {statusLabel[order.status] ?? order.status}
-          </span>
-          <span>{order.items.map((item) => `${item.title} × ${item.quantity}`).join(", ")}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export default function Account() {
-  const { user, loading, logout } = useAuth();
-
-  if (loading) {
-    return (
-      <main className="checkout-page">
-        <p>Loading...</p>
-      </main>
-    );
-  }
-
-  if (!user) return <AuthScreen />;
-
-  return (
-    <main className="checkout-page">
-      <h1>Hi, {user.name.split(" ")[0]}</h1>
-      <p className="account-email">{user.email}</p>
-      <button type="button" className="btn btn-black" onClick={logout}>
-        Log out
-      </button>
-
-      <h2 className="account-heading">My orders</h2>
-      <MyOrders />
     </main>
   );
 }

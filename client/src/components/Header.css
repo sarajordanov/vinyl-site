@@ -144,3 +144,8 @@
     transition: none;
   }
 }
+
+.header {
+  position: relative;
+  z-index: 30;
+}

@@ -1,0 +1,122 @@
+/* The tabs under "My account" */
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 40px;
+}
+
+.subnav a,
+.subnav-logout {
+  padding: 0.5rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--black);
+  background: var(--paper);
+  border: 1.5px solid var(--black);
+  border-radius: 0.5rem;
+  box-shadow: 2.5px 3px 0 var(--black);
+  cursor: pointer;
+  transition: ease 0.25s;
+}
+
+.subnav a:hover,
+.subnav a:focus-visible,
+.subnav-logout:hover,
+.subnav-logout:focus-visible {
+  box-shadow: 5.5px 7px 0 var(--black);
+  outline: none;
+  text-decoration: none;
+}
+
+.subnav a.active {
+  background: var(--lime);
+}
+
+.subnav-logout {
+  margin-left: auto;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+.subnav-logout:hover,
+.subnav-logout:focus-visible {
+  border-color: var(--black);
+  box-shadow: 2.5px 3px 0 var(--black);
+}
+
+/* Settings */
+.settings {
+  display: grid;
+  gap: 40px;
+  max-width: 640px;
+}
+
+.settings-form {
+  display: grid;
+  gap: 24px;
+}
+
+.settings-card {
+  display: grid;
+  gap: 18px;
+  padding: 28px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(13, 6, 36, 0.12);
+}
+
+.settings-card h2 {
+  font-size: 26px;
+  color: var(--ink);
+}
+
+.settings-saved {
+  font-weight: 600;
+  color: #2a6b1f;
+}
+
+.checkout-page .settings-button {
+  width: max-content;
+  --btn-line: var(--black);
+}
+
+.field input:disabled {
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+/* Favorites */
+.guest-note {
+  display: grid;
+  gap: 14px;
+  max-width: 720px;
+  margin-bottom: 40px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(13, 6, 36, 0.12);
+}
+
+.guest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 48px 56px;
+  padding-top: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subnav a,
+  .subnav-logout {
+    transition: none;
+  }
+}
