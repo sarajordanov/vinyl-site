@@ -53,8 +53,9 @@ export default function Favorites() {
             session. Log in to save your items.
           </p>
           <p>
-            No account? Sign up for our loyalty program now to collect points, receive personalized offers, and
-            enjoy exclusive benefits.
+            No account? Sign up now to keep your favorites forever and get access to order history, faster checkout, and more.
+          </p>
+          <p>
           </p>
           <div className="guest-actions">
             <Link to="/account" className="btn btn-black">Log in</Link>

@@ -71,7 +71,7 @@ function validate(body) {
 }
 
 // Cancel a pending order and give its stock back. Returns the order, or null if it was not pending.
-async function cancelOrder(orderId) {
+export async function cancelOrder(orderId) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");

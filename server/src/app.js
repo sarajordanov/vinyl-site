@@ -9,6 +9,7 @@ import ordersRouter from "./routes/orders.js";
 import authRouter from "./routes/auth.js";
 import accountRouter from "./routes/account.js";
 import favoritesRouter from "./routes/favorites.js";
+import adminRouter from "./routes/admin.js";
 
 const app = express();
 
@@ -50,6 +51,7 @@ app.use("/api/orders", ordersRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/account", accountRouter);
 app.use("/api/favorites", favoritesRouter);
+app.use("/api/admin", adminRouter);
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", time: new Date().toISOString() });

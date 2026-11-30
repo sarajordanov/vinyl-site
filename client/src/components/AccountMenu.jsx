@@ -62,6 +62,7 @@ export default function AccountMenu({ user }) {
           <Link to="/account/orders" onClick={close}>My orders</Link>
           <Link to="/favorites" onClick={close}>Favorites</Link>
           <Link to="/account/settings" onClick={close}>Settings</Link>
+                    {user.role === "admin" && <Link to="/admin" onClick={close}>Admin</Link>}
           <button type="button" onClick={handleLogout}>Log out</button>
         </div>
       )}

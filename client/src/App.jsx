@@ -15,6 +15,11 @@ import AccountLayout from "./pages/AccountLayout";
 import AccountOrders from "./pages/AccountOrders";
 import AccountSettings from "./pages/AccountSettings";
 import Favorites from "./pages/Favorites";
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminOverview from "./pages/admin/AdminOverview";
+import AdminAlbums from "./pages/admin/AdminAlbums";
+import AdminAlbumForm from "./pages/admin/AdminAlbumForm";
+import AdminOrders from "./pages/admin/AdminOrders";
 
 export default function App() {
   return (
@@ -35,6 +40,13 @@ export default function App() {
                 <Route index element={<Navigate to="orders" replace />} />
                 <Route path="orders" element={<AccountOrders />} />
                 <Route path="settings" element={<AccountSettings />} />
+              </Route>
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminOverview />} />
+                <Route path="albums" element={<AdminAlbums />} />
+                <Route path="albums/new" element={<AdminAlbumForm />} />
+                <Route path="albums/:id" element={<AdminAlbumForm />} />
+                <Route path="orders" element={<AdminOrders />} />
               </Route>
             </Routes>
             <Footer />

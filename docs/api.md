@@ -105,3 +105,19 @@ Guests keep favorites in the browser (session storage). Logged-in customers keep
 | `DELETE /api/favorites/:albumId` | Remove one album. |
 | `POST /api/favorites/merge` | `{ albumIds: [...] }`. Adds a guest's list to the account. |
 | `GET /api/favorites/albums?ids=1,2,3` | Public. Album details for a list of ids. |
+
+## Admin
+
+Every `/api/admin` route needs a login and the `admin` role. The role is read from the database on each request (`401` without a login, `403` for customers).
+
+| Endpoint | Description |
+| --- | --- |
+| `GET /api/admin/stats` | Revenue, order counts by status, number of albums and customers, low-stock list. |
+| `GET /api/admin/albums` | Every album. |
+| `GET /api/admin/albums/:id` | One album with its `tracks` (a list of titles). |
+| `POST /api/admin/albums` | Create. `price` is in dollars. The slug comes from artist and title. `409` if it exists. |
+| `PUT /api/admin/albums/:id` | Update, and replace the tracks. The slug never changes. |
+| `PATCH /api/admin/albums/:id/stock` | `{ stock }`. |
+| `DELETE /api/admin/albums/:id` | `409` if the album is part of an order. |
+| `GET /api/admin/orders?status=paid` | The newest 200 orders with customer, address and items. |
+| `PATCH /api/admin/orders/:id/status` | `{ status: "shipped" }` (from paid) or `{ status: "cancelled" }` (from pending, returns the stock). Paid is set only by Stripe. |
