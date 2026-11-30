@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -13,9 +16,44 @@ import messagesRouter from "./routes/messages.js";
 import adminRouter from "./routes/admin.js";
 
 const app = express();
+const production = process.env.NODE_ENV === "production";
 
-app.use(helmet()); // safe default security headers
-app.use(cors({ origin: "http://localhost:5173", credentials: true, exposedHeaders: ["X-Total-Count"] }));
+// Behind Render's proxy: trust the first proxy, so the real visitor address is used
+if (production) app.set("trust proxy", 1);
+
+// Security headers. The content security policy lists where the page may load things from.
+app.use(
+  helmet({
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" }, // payment pop-ups still work
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "https://js.stripe.com", "https://*.js.stripe.com"],
+        frameSrc: [
+          "https://js.stripe.com", "https://*.js.stripe.com", "https://hooks.stripe.com",
+          "https://link.com", "https://*.link.com",
+        ],
+        connectSrc: ["'self'", "https://api.stripe.com", "https://link.com", "https://*.link.com"],
+        imgSrc: ["'self'", "data:", "https:"], // album covers come from several sites
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'self'"],
+        upgradeInsecureRequests: null,
+      },
+    },
+  })
+);
+
+app.use(
+  cors({
+    origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
+    credentials: true,
+    exposedHeaders: ["X-Total-Count"],
+  })
+);
 app.use(express.json({ limit: "20kb" })); // refuse oversized request bodies
 app.use(cookieParser());
 
@@ -51,7 +89,6 @@ const messageLimiter = rateLimit({
   message: { error: "You have sent several messages already. Please try again later." },
 });
 
-// (When we deploy behind a host's proxy, we will also set app.set("trust proxy", 1).)
 app.post("/api/orders", orderLimiter);
 app.post("/api/auth/login", authLimiter);
 app.post("/api/auth/register", authLimiter);
@@ -80,5 +117,22 @@ app.get("/api/db-test", async (req, res) => {
     res.status(500).json({ database: "error" });
   }
 });
+
+// An API address that does not exist
+app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));
+
+// In production this server also serves the built React site
+const clientDist = fileURLToPath(new URL("../../client/dist/", import.meta.url));
+if (production && fs.existsSync(clientDist)) {
+  // Files in /assets have a hash in their name, so browsers may keep them for a year
+  app.use("/assets", express.static(path.join(clientDist, "assets"), { maxAge: "1y", immutable: true }));
+  app.use(express.static(clientDist));
+
+  // Every other page address is handled by React Router in the browser
+  app.use((req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    res.sendFile(path.join(clientDist, "index.html"));
+  });
+}
 
 export default app;
