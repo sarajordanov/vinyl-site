@@ -41,7 +41,10 @@ function Burst({ className, text }) {
 export default function Home() {
   const [albums, setAlbums] = useState([]);
   const [error, setError] = useState(false);
-  const [sent, setSent] = useState(false);
+    const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [errors, setErrors] = useState({});
   const rowRef = useRef(null);
   const { hash } = useLocation();
     const bestSellers = albums.filter((album) => album.section === "bestseller");
@@ -59,9 +62,37 @@ export default function Home() {
     if (hash) document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
   }, [hash]);
 
-  function handleSubmit(event) {
+    async function handleSubmit(event) {
     event.preventDefault();
-    setSent(true); // the real sending comes later, with the server
+    if (sending) return;
+
+    const form = event.currentTarget;
+    const body = Object.fromEntries(new FormData(form));
+    setSending(true);
+    setSent(false);
+    setFormError("");
+    setErrors({});
+
+    try {
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok) {
+        form.reset();
+        setSent(true);
+      } else {
+        setErrors(data.fields ?? {});
+        setFormError(data.error ?? "Something went wrong. Please try again.");
+      }
+    } catch {
+      setFormError("Could not reach the server. Please try again.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -158,23 +189,37 @@ export default function Home() {
         </div>
 
         <div className="connect-right">
-          <form className="form" onSubmit={handleSubmit}>
+                    <form className="form" onSubmit={handleSubmit}>
+            {/* Hidden from people. Only bots fill it in. */}
+            <div className="hp" aria-hidden="true">
+              <label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label>
+            </div>
+
             <label>First name *
-              <input name="firstName" required />
+              <input name="firstName" required maxLength={100} autoComplete="given-name" aria-invalid={errors.firstName ? "true" : undefined} />
+              {errors.firstName && <span className="field-error">{errors.firstName}</span>}
             </label>
             <label>Last name
-              <input name="lastName" />
+              <input name="lastName" maxLength={100} autoComplete="family-name" aria-invalid={errors.lastName ? "true" : undefined} />
+              {errors.lastName && <span className="field-error">{errors.lastName}</span>}
             </label>
             <label>Email *
-              <input name="email" type="email" required />
+              <input name="email" type="email" required maxLength={254} autoComplete="email" aria-invalid={errors.email ? "true" : undefined} />
+              {errors.email && <span className="field-error">{errors.email}</span>}
             </label>
             <label>Phone
-              <input name="phone" type="tel" />
+              <input name="phone" type="tel" maxLength={30} autoComplete="tel" aria-invalid={errors.phone ? "true" : undefined} />
+              {errors.phone && <span className="field-error">{errors.phone}</span>}
             </label>
-            <label className="wide">Write a message
-              <textarea name="message" rows="4" />
+            <label className="wide">Write a message *
+              <textarea name="message" rows="4" required maxLength={2000} aria-invalid={errors.message ? "true" : undefined} />
+              {errors.message && <span className="field-error">{errors.message}</span>}
             </label>
-            <button className="btn btn-black wide" type="submit">Submit</button>
+
+            <button className="btn btn-black wide" type="submit" disabled={sending}>
+              {sending ? "Sending..." : "Submit"}
+            </button>
+            {formError && <p className="wide form-error" role="alert">{formError}</p>}
             {sent && <p className="wide" role="status">Thank you! We will be in touch.</p>}
           </form>
         </div>

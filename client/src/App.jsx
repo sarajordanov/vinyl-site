@@ -20,6 +20,7 @@ import AdminOverview from "./pages/admin/AdminOverview";
 import AdminAlbums from "./pages/admin/AdminAlbums";
 import AdminAlbumForm from "./pages/admin/AdminAlbumForm";
 import AdminOrders from "./pages/admin/AdminOrders";
+import AdminMessages from "./pages/admin/AdminMessages";
 
 export default function App() {
   return (
@@ -47,6 +48,7 @@ export default function App() {
                 <Route path="albums/new" element={<AdminAlbumForm />} />
                 <Route path="albums/:id" element={<AdminAlbumForm />} />
                 <Route path="orders" element={<AdminOrders />} />
+                                <Route path="messages" element={<AdminMessages />} />
               </Route>
             </Routes>
             <Footer />

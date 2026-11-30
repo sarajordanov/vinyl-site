@@ -294,3 +294,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Messages are plain text. Line breaks are kept, long words wrap. */
+.message-body {
+  margin: 6px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -33,6 +33,7 @@ export default function AdminLayout() {
         <NavLink to="/admin" end>Overview</NavLink>
         <NavLink to="/admin/albums">Albums</NavLink>
         <NavLink to="/admin/orders">Orders</NavLink>
+                <NavLink to="/admin/messages">Messages</NavLink>
       </nav>
       <Outlet />
     </main>

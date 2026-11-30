@@ -9,6 +9,7 @@ import ordersRouter from "./routes/orders.js";
 import authRouter from "./routes/auth.js";
 import accountRouter from "./routes/account.js";
 import favoritesRouter from "./routes/favorites.js";
+import messagesRouter from "./routes/messages.js";
 import adminRouter from "./routes/admin.js";
 
 const app = express();
@@ -40,17 +41,29 @@ const authLimiter = rateLimit({
   message: { error: "Too many attempts. Please try again later." },
 });
 
+// At most 5 contact messages per address every hour
+const messageLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: skipInTests,
+  message: { error: "You have sent several messages already. Please try again later." },
+});
+
 // (When we deploy behind a host's proxy, we will also set app.set("trust proxy", 1).)
 app.post("/api/orders", orderLimiter);
 app.post("/api/auth/login", authLimiter);
 app.post("/api/auth/register", authLimiter);
 app.put("/api/account/password", authLimiter);
+app.post("/api/messages", messageLimiter);
 
 app.use("/api/albums", albumsRouter);
 app.use("/api/orders", ordersRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/account", accountRouter);
 app.use("/api/favorites", favoritesRouter);
+app.use("/api/messages", messagesRouter);
 app.use("/api/admin", adminRouter);
 
 app.get("/api/health", (req, res) => {

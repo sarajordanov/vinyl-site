@@ -502,3 +502,25 @@
 .products-link:hover {
   border-bottom-color: transparent;
 }
+
+
+/* The hidden bot-trap field */
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form .field-error,
+.form-error {
+  font-size: 14px;
+  font-weight: 600;
+  color: #c2260c;
+}
+
+.form input[aria-invalid="true"],
+.form textarea[aria-invalid="true"] {
+  border-bottom-color: #c2260c;
+}

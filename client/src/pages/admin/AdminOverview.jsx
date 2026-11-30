@@ -12,6 +12,7 @@ export default function AdminOverview() {
     { label: "Revenue", value: formatPrice(data.revenue_cents), note: "paid and shipped orders" },
     { label: "To ship", value: data.orders.paid, note: "paid, waiting to be shipped", to: "/admin/orders" },
     { label: "Waiting for payment", value: data.orders.pending, note: "pending orders hold stock" },
+        { label: "New messages", value: data.new_messages, note: "waiting to be read", to: "/admin/messages" },
     { label: "Albums", value: data.albums, note: "in the shop", to: "/admin/albums" },
     { label: "Customers", value: data.customers, note: "with an account" },
   ];

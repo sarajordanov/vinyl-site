@@ -139,9 +139,10 @@ router.get("/stats", async (req, res) => {
         `SELECT status, COUNT(*)::int AS count, COALESCE(SUM(total_cents), 0)::int AS cents
          FROM orders GROUP BY status`
       ),
-      pool.query(
+            pool.query(
         `SELECT (SELECT COUNT(*)::int FROM albums) AS albums,
-                (SELECT COUNT(*)::int FROM users WHERE role = 'customer') AS customers`
+                (SELECT COUNT(*)::int FROM users WHERE role = 'customer') AS customers,
+                (SELECT COUNT(*)::int FROM messages WHERE NOT handled) AS new_messages`
       ),
       pool.query("SELECT id, title, artist, stock FROM albums WHERE stock <= 3 ORDER BY stock, title LIMIT 10"),
     ]);
@@ -418,6 +419,67 @@ router.patch("/orders/:id/status", async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Could not update the order" });
+  }
+});
+
+// ---------- messages ----------
+
+// GET /api/admin/messages?status=new -> the newest 200 messages
+router.get("/messages", async (req, res) => {
+  const { status } = req.query;
+  if (status !== undefined && status !== "new" && status !== "handled") {
+    return res.status(400).json({ error: "Unknown status" });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, first_name, last_name, email, phone, body, handled, created_at
+       FROM messages
+       WHERE $1::text IS NULL OR ($1::text = 'handled') = handled
+       ORDER BY created_at DESC
+       LIMIT 200`,
+      [status ?? null]
+    );
+    res.json(rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not load the messages" });
+  }
+});
+
+// PATCH /api/admin/messages/:id -> mark as handled, or back to new
+router.patch("/messages/:id", async (req, res) => {
+  const id = idOf(req);
+  if (!id) return res.status(404).json({ error: "Message not found" });
+  if (typeof req.body?.handled !== "boolean") {
+    return res.status(400).json({ error: "handled must be true or false" });
+  }
+
+  try {
+    const { rowCount } = await pool.query("UPDATE messages SET handled = $1 WHERE id = $2", [
+      req.body.handled,
+      id,
+    ]);
+    if (rowCount === 0) return res.status(404).json({ error: "Message not found" });
+    res.json({ handled: req.body.handled });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not update the message" });
+  }
+});
+
+// DELETE /api/admin/messages/:id
+router.delete("/messages/:id", async (req, res) => {
+  const id = idOf(req);
+  if (!id) return res.status(404).json({ error: "Message not found" });
+
+  try {
+    const { rowCount } = await pool.query("DELETE FROM messages WHERE id = $1", [id]);
+    if (rowCount === 0) return res.status(404).json({ error: "Message not found" });
+    res.json({ ok: true });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not delete the message" });
   }
 });
 
