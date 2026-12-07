@@ -25,6 +25,9 @@
 .hero p {
   max-width: 640px;
   margin: 32px auto;
+  color: var(--paper);
+  font-size: clamp(5px, 3vw, 20px);
+  
 }
 
 .sticker {
@@ -524,3 +527,4 @@
 .form textarea[aria-invalid="true"] {
   border-bottom-color: #c2260c;
 }
+

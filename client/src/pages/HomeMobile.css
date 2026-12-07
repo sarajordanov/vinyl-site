@@ -1,0 +1,84 @@
+/* ---------- Hero stickers: one size formula for every window width ---------- */
+.hero {
+  /* 150px on a big screen, growing smoothly to about 165px on a phone */
+  --s: clamp(170px, 172px - 3vw, 175px);
+}
+
+.hero .sticker {
+  width: var(--s) !important;
+  /* width eases while you resize. The rotate and scale are the hover effect.
+     The positions glide where the layout changes. */
+  transition: width 0.4s ease, rotate 0.9s ease-in-out, scale 0.9s ease-in-out,
+              top 0.9s ease, bottom 0.9s ease, left 0.9s ease, right 0.9s ease;
+}
+
+.hero .s2 { width: calc(var(--s) * 0.6) !important; }
+.hero .s6 { width: calc(var(--s) * 0.75) !important; }
+
+/* the NEW! sticker keeps its springy pop on hover */
+.hero .s4 {
+  width: var(--s) !important;
+  transition: width 0.4s ease,
+              translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+              scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+              top 0.9s ease, bottom 0.9s ease, left 0.9s ease, right 0.9s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .sticker,
+  .hero .s4 {
+    transition: none;
+  }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 800px) {
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  /* The text sits above the stickers, so the heading overlaps them */
+  .hero-inner {
+    position: relative;
+    z-index: 3;
+  }
+
+  /* The paragraph gets a cream box with dark text, so it is readable on top of the records */
+  .hero p {
+    padding: 12px 18px;
+    color: var(--paper);
+   
+    border-radius: 0.75rem;
+  }
+
+  .hero .sticker {
+    display: block !important;
+    z-index: 1;
+  }
+
+  /* 1: left, overlapping the left side of the heading */
+  .hero .s1 { left: -9% !important;  right: auto !important; top: 24% !important;    bottom: auto !important; }
+
+  /* 2: small, centered at the top */
+  .hero .s2 { left: calc(50% - var(--s) * 0.3) !important; right: auto !important; top: 2% !important; bottom: auto !important; }
+
+  /* 3: right, overlapping the top of the heading */
+  .hero .s3 { right: -9% !important; left: auto !important;  top: 13% !important;    bottom: auto !important; }
+
+  /* 4: the NEW! burst, bottom right */
+  .hero .s4 { right: -4% !important;  left: auto !important;  bottom: 12% !important;  top: auto !important; z-index: 2; }
+
+  /* 5: bottom left */
+  .hero .s5 { left: -15% !important;  right: auto !important; bottom: 10% !important;  top: auto !important; }
+
+  /* 6: smaller, bottom center */
+  .hero .s6 { left: calc(50% - var(--s) * 0.375) !important; right: auto !important; bottom: 1% !important; top: auto !important; }
+
+  /* Who We Are and Exclusive Drops: nothing hidden */
+  .about .buddy,
+  .drops-body .d2,
+  .ticket {
+    display: block !important;
+  }
+}

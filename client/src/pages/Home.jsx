@@ -5,6 +5,7 @@ import "./Home.css";
 import TicketSticker from "../components/TicketSticker";
 import StarBuddy from "../components/StarBuddy";
 import SpinningRecord from "../components/SpinningRecord";
+import "./HomeMobile.css";
 
 // A decorative vinyl record, drawn with SVG
 function Disc({ className, label }) {
@@ -106,7 +107,7 @@ export default function Home() {
         <Disc className="s6" label="#b7cf4f" />
 
         <div className="hero-inner">
-          <h1>Welcome to VINYL.</h1>
+          <h1 className="h1" >Welcome to VINYL.</h1>
           <p>
             Explore a vibrant collection of exclusive vinyl records and immerse
             yourself in the urban vinyl culture.

@@ -41,6 +41,7 @@ export default function Store() {
   const [total, setTotal] = useState(0);
   const [options, setOptions] = useState({ genres: [], artists: [], bounds: null });
   const [error, setError] = useState(false);
+    const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Read the current filters from the address
   const q = searchParams.get("q") ?? "";
@@ -52,6 +53,7 @@ export default function Store() {
   const page = Math.max(Number(searchParams.get("page")) || 1, 1);
 
   const pages = Math.max(Math.ceil(total / PAGE_SIZE), 1);
+    const activeFilters = [q, genre, artist, minPrice, maxPrice].filter(Boolean).length;
 
   // Once, when the page opens: load all albums to build the lists and the price range
   useEffect(() => {
@@ -149,7 +151,17 @@ export default function Store() {
       </nav>
 
       <div className="store-layout">
-        <aside className="sidebar">
+                <button
+          type="button"
+          className="filters-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls="filters"
+          onClick={() => setFiltersOpen(!filtersOpen)}
+        >
+          {filtersOpen ? "Hide filters" : `Filters${activeFilters ? ` (${activeFilters})` : ""}`}
+        </button>
+
+        <aside id="filters" className={filtersOpen ? "sidebar is-open" : "sidebar"}>
           <input
             type="search"
             className="search-input"
