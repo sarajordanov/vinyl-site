@@ -123,3 +123,73 @@
   border-radius: 0.5rem;
   box-shadow: 1.5px 2px 0 var(--black);
 }
+
+/* The record behind the cover is invisible until the card is hovered or focused */
+.card-record {
+  opacity: 0;
+  transition: transform 0.45s ease, opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+  .card:hover .card-record {
+    opacity: 1;
+  }
+}
+
+.card:focus-visible .card-record {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-record {
+    transition: none;
+  }
+}
+
+/* Rounder, smoother cover corners. A percentage scales with the card, so it looks the same at every size. */
+.card-cover,
+.card-art .card-cover {
+  border-radius: 12%;
+  overflow: hidden;
+  isolation: isolate; /* keeps the rounded clipping even while the cover moves on hover */
+}
+
+.card-cover img {
+  border-radius: inherit;
+}
+
+
+/* How much room there is between cards. The record may only use that room. */
+.card-wrap {
+  --peek-gap: 20px;
+}
+
+@media (min-width: 701px) {
+  .card-wrap {
+    --peek-gap: 48px;
+  }
+}
+
+/* The hovered card sits above its neighbours, so its record is never hidden behind them */
+.card-wrap:hover,
+.card-wrap:focus-within {
+  z-index: 5;
+}
+
+/* The record peeks out to the right, by the smaller of 12% or the space between cards */
+@media (hover: hover) {
+  .card:hover .card-art .card-cover {
+    transform: translate(-4%, -4px) !important;
+  }
+  .card:hover .card-record {
+    transform: translate(min(12%, calc(var(--peek-gap) - 8px + 4%)), -4px) !important;
+  }
+}
+
+.card:focus-visible .card-art .card-cover {
+  transform: translate(-4%, -4px) !important;
+}
+
+.card:focus-visible .card-record {
+  transform: translate(min(12%, calc(var(--peek-gap) - 8px + 4%)), -4px) !important;
+}
