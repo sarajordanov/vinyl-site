@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom"; 
 import { useAuth } from "../auth/AuthContext";
 import Field from "../components/Field";
 import { passwordRules } from "../passwordRules";
@@ -111,6 +111,12 @@ export default function AuthScreen() {
                 </span>
               )}
             </div>
+            
+                          {!creating && (
+              <Link to="/forgot-password" className="edit-link">
+                Forgot password?
+              </Link>
+            )}
 
             {creating && (
               <ul id="password-rules" className="rules">

@@ -1,0 +1,30 @@
+.verify-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--lime);
+  color: var(--black);
+  border-bottom: 2px solid var(--black);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.verify-banner button {
+  padding: 4px 14px;
+  background: var(--paper);
+  color: var(--black);
+  border: 2px solid var(--black);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 var(--black);
+  font: inherit;
+  cursor: pointer;
+}
+
+.verify-banner button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

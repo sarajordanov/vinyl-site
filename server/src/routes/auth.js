@@ -4,6 +4,8 @@ import {
   authReady, checkPassword, clearSession, dummyHash, hashPassword, optionalAuth, setSession,
 } from "../auth.js";
 import { USER_FIELDS, passwordProblems } from "../users.js";
+import { createToken, useToken } from "../tokens.js";
+import { appUrl, sendMail } from "../mailer.js";
 
 const router = Router();
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -12,6 +14,24 @@ function cleanEmail(value) {
   if (typeof value !== "string") return null;
   const email = value.trim().toLowerCase();
   return email.length <= 254 && emailPattern.test(email) ? email : null;
+}
+
+// Send the "confirm your email" message. Errors are logged, never shown to the user.
+async function sendVerificationEmail(user) {
+  try {
+    const token = await createToken(user.id, "verify_email");
+    await sendMail({
+      to: user.email,
+      subject: "Confirm your email for VINYL.",
+      text:
+        `Hi ${user.name},\n\n` +
+        `Welcome to VINYL. Please confirm your email address:\n\n` +
+        `${appUrl()}/verify-email?token=${token}\n\n` +
+        `This link works for 24 hours. If you did not create an account, you can ignore this email.`,
+    });
+  } catch (error) {
+    console.error("Could not send the confirmation email:", error);
+  }
 }
 
 // POST /api/auth/register -> create an account and log in
@@ -55,7 +75,8 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    setSession(res, rows[0].id);
+        setSession(res, rows[0].id);
+    sendVerificationEmail(rows[0]); // runs in the background, signup does not wait for it
     res.status(201).json({ user: rows[0] });
   } catch (error) {
     console.error(error);
@@ -117,6 +138,109 @@ router.get("/me", optionalAuth, async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Could not check the login" });
+  }
+});
+
+
+
+// POST /api/auth/forgot-password -> email a reset link
+router.post("/forgot-password", async (req, res) => {
+  // The same answer whether the email exists or not, so nobody can check who has an account
+  const answer = { ok: true, message: "If an account with that email exists, we sent a link to reset the password." };
+
+  const email = cleanEmail(req.body?.email);
+  if (!email) return res.json(answer);
+
+  try {
+    const { rows } = await pool.query("SELECT id, name, email FROM users WHERE email = $1", [email]);
+    const user = rows[0];
+    if (user) {
+      const token = await createToken(user.id, "reset_password");
+      await sendMail({
+        to: user.email,
+        subject: "Reset your VINYL. password",
+        text:
+          `Hi ${user.name},\n\n` +
+          `Someone asked to reset the password for this account. To choose a new one, open:\n\n` +
+          `${appUrl()}/reset-password?token=${token}\n\n` +
+          `This link works for 1 hour and only once. If it was not you, you can ignore this email.`,
+      });
+    }
+  } catch (error) {
+    console.error("Forgot password failed:", error); // logged, but the answer stays the same
+  }
+  res.json(answer);
+});
+
+// POST /api/auth/reset-password -> set a new password with the emailed token
+router.post("/reset-password", async (req, res) => {
+  const { token, password } = req.body ?? {};
+
+  // Check the password first, so a weak one does not use up the link
+  if (typeof password !== "string") {
+    return res.status(400).json({ error: "Enter a password", fields: { password: "Enter a password" } });
+  }
+  if (Buffer.byteLength(password) > 72) {
+    return res.status(400).json({ error: "That password is too long", fields: { password: "That password is too long (72 bytes at most)" } });
+  }
+  const problems = passwordProblems(password);
+  if (problems.length > 0) {
+    const message = `Add ${problems.join(", ")}`;
+    return res.status(400).json({ error: message, fields: { password: message } });
+  }
+
+  try {
+    const userId = await useToken(token, "reset_password");
+    if (!userId) {
+      return res.status(400).json({ error: "This link is invalid or has expired. Please ask for a new one." });
+    }
+
+    const hash = await hashPassword(password);
+    // They proved they own the inbox, so the email counts as confirmed too
+    await pool.query(
+      "UPDATE users SET password_hash = $1, email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $2",
+      [hash, userId]
+    );
+    res.json({ ok: true });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not reset the password" });
+  }
+});
+
+// POST /api/auth/verify-email -> confirm the email with the emailed token
+router.post("/verify-email", async (req, res) => {
+  try {
+    const userId = await useToken(req.body?.token, "verify_email");
+    if (!userId) {
+      return res.status(400).json({ error: "This link is invalid or has expired. Log in and ask for a new one." });
+    }
+    await pool.query(
+      "UPDATE users SET email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $1",
+      [userId]
+    );
+    res.json({ ok: true });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not confirm the email" });
+  }
+});
+
+// POST /api/auth/resend-verification -> send the confirmation email again (logged-in users)
+router.post("/resend-verification", optionalAuth, async (req, res) => {
+  if (!req.userId) return res.status(401).json({ error: "Please log in first" });
+
+  try {
+    const { rows } = await pool.query(
+      "SELECT id, name, email, email_verified_at FROM users WHERE id = $1",
+      [req.userId]
+    );
+    const user = rows[0];
+    if (user && !user.email_verified_at) await sendVerificationEmail(user);
+    res.json({ ok: true });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not send the email" });
   }
 });
 

@@ -1,5 +1,5 @@
 // The columns that are safe to send to the browser (never the password hash)
-export const USER_FIELDS = "id, email, name, role, phone, address_line, city, postal_code, country";
+export const USER_FIELDS = "id, email, name, role, phone, address_line, city, postal_code, country, email_verified_at";
 
 // What a password is missing, as short phrases
 export function passwordProblems(password) {

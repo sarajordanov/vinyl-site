@@ -21,6 +21,10 @@ import AdminAlbums from "./pages/admin/AdminAlbums";
 import AdminAlbumForm from "./pages/admin/AdminAlbumForm";
 import AdminOrders from "./pages/admin/AdminOrders";
 import AdminMessages from "./pages/admin/AdminMessages";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import VerifyEmail from "./pages/VerifyEmail";
+import VerifyBanner from "./components/VerifyBanner";
 
 export default function App() {
   return (
@@ -30,6 +34,7 @@ export default function App() {
           <CartProvider>
             <ScrollToTop />
             <Header />
+            <VerifyBanner />
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/store" element={<Store />} />
@@ -37,6 +42,9 @@ export default function App() {
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/order/:publicId" element={<Order />} />
               <Route path="/favorites" element={<Favorites />} />
+                            <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/verify-email" element={<VerifyEmail />} />
               <Route path="/account" element={<AccountLayout />}>
                 <Route index element={<Navigate to="orders" replace />} />
                 <Route path="orders" element={<AccountOrders />} />
